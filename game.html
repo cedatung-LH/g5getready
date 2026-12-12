@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英語單字句型大冒險 (Vocabulary & Sentence Review)</title>
+  <style>
+    :root {
+      --primary: #ff6b6b;
+      --secondary: #4ecdc4;
+      --accent: #ffd166;
+      --dark: #2f3e46;
+      --light: #f8f9fa;
+      --success: #6bcf63;
+      --error: #ff5252;
+      --card-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Comic Sans MS', 'PingFang TC', 'Microsoft JhengHei', cursive, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .game-container {
+      background: var(--card-bg);
+      border-radius: 28px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+      width: 100%;
+      max-width: 780px;
+      padding: 30px;
+      position: relative;
+      overflow: hidden;
+      border: 5px solid #fff;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 3px dashed #eee;
+    }
+
+    .badge {
+      background: var(--accent);
+      color: #724d00;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .score-board {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 14px;
+      background: #eee;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--secondary), var(--success));
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .screen {
+      display: none;
+      text-align: center;
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      color: var(--primary);
+      font-size: 2.2rem;
+      margin-bottom: 15px;
+    }
+
+    h2 {
+      color: var(--dark);
+      font-size: 1.6rem;
+      margin-bottom: 20px;
+    }
+
+    .category-tag {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 12px;
+      color: white;
+      font-size: 0.9rem;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .tag-rooms { background-color: #29b6f6; }
+    .tag-food { background-color: #ff7043; }
+    .tag-actions { background-color: #26a69a; }
+    .tag-animals { background-color: #ab47bc; }
+
+    .question-box {
+      background: #f1f9ff;
+      border: 3px solid #b3e5fc;
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 25px;
+      font-size: 1.35rem;
+      color: var(--dark);
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tts-btn {
+      background: #fff;
+      border: 2px solid var(--secondary);
+      color: var(--secondary);
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: all 0.2s;
+    }
+
+    .tts-btn:hover {
+      background: var(--secondary);
+      color: white;
+      transform: scale(1.1);
+    }
+
+    .hint-img {
+      font-size: 3rem;
+      margin: 5px 0;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .opt-btn {
+      background: white;
+      border: 3px solid #e0e0e0;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: var(--dark);
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 0 #d0d0d0;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--secondary);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #b2dfdb;
+    }
+
+    .opt-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #b2dfdb;
+    }
+
+    .opt-btn.correct {
+      background-color: #d4edda !important;
+      border-color: var(--success) !important;
+      color: #155724 !important;
+      box-shadow: 0 4px 0 #a3d99e !important;
+    }
+
+    .opt-btn.wrong {
+      background-color: #f8d7da !important;
+      border-color: var(--error) !important;
+      color: #721c24 !important;
+      box-shadow: 0 4px 0 #e89999 !important;
+    }
+
+    .btn-main {
+      background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+      color: white;
+      border: none;
+      padding: 14px 36px;
+      font-size: 1.3rem;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 6px 15px rgba(255, 117, 140, 0.4);
+      transition: all 0.2s;
+    }
+
+    .btn-main:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 8px 20px rgba(255, 117, 140, 0.6);
+    }
+
+    .feedback {
+      min-height: 32px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .category-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin: 25px 0;
+    }
+
+    .cat-card {
+      background: #fcfcfc;
+      border: 2px solid #eee;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: left;
+    }
+
+    .cat-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    canvas#confetti-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+<div class="game-container">
+  <canvas id="confetti-canvas"></canvas>
+
+  <header>
+    <div class="badge" id="level-indicator">Level 1 / 4</div>
+    <div class="score-board">⭐ 得分: <span id="score">0</span></div>
+  </header>
+
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progress"></div>
+  </div>
+
+  <div class="screen active" id="start-screen">
+    <h1>🎒 英語大複習闖關遊戲</h1>
+    <p style="color: #666; font-size: 1.1rem; margin-bottom: 20px;">
+      複習四大主題：房間、美食、進行式動作、動物！
+    </p>
+
+    <div class="category-cards">
+      <div class="cat-card" style="border-left: 6px solid #29b6f6;">
+        <h3 style="color:#0288d1;">🏠 Rooms 房間</h3>
+        <p style="font-size:0.9rem; color:#555;">bedroom, bathroom, kitchen...</p>
+      </div>
+      <div class="cat-card" style="border-left: 6px solid #ff7043;">
+        <h3 style="color:#e64a19;">🍔 Food 美食點餐</h3>
+        <p style="font-size:0.9rem; color:#555;">a / two hamburgers, some juice...</p>
+      </div>
+      <div class="cat-card" style="border-left: 6px solid #26a69a;">
+        <h3 style="color:#00796b;">🏃 Actions 動作 ing</h3>
+        <p style="font-size:0.9rem; color:#555;">cooking, reading, running...</p>
+      </div>
+      <div class="cat-card" style="border-left: 6px solid #ab47bc;">
+        <h3 style="color:#7b1fa2;">🦁 Animals 動物世界</h3>
+        <p style="font-size:0.9rem; color:#555;">bears, lions, monkeys, zebras...</p>
+      </div>
+    </div>
+
+    <button class="btn-main" onclick="startGame()">開始挑戰 🚀</button>
+  </div>
+
+  <div class="screen" id="quiz-screen">
+    <div>
+      <span class="category-tag" id="question-category">分類</span>
+    </div>
+    
+    <div class="question-box">
+      <div class="hint-img" id="hint-icon">🛏️</div>
+      <div style="font-weight: bold;" id="question-text">Where are you, Mom?</div>
+      <button class="tts-btn" title="聽發音" onclick="speakCurrentSentence()">🔊</button>
+    </div>
+
+    <div class="options-grid" id="options-container">
+      </div>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <div class="screen" id="result-screen">
+    <h1>🎉 恭喜通關！</h1>
+    <div style="font-size: 5rem; margin: 20px 0;" id="result-trophy">🏆</div>
+    <h2 id="final-score-text">你的總得分是：100 分</h2>
+    <p id="result-comment" style="color: #666; font-size: 1.15rem; margin-bottom: 25px;">太厲害了！你已經完全掌握了這頁的單字與句型！</p>
+    <button class="btn-main" onclick="restartGame()">再玩一次 🔄</button>
+  </div>
+</div>
+
+<script>
+  // 音效合成器 (Web Audio API)
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playSound(type) {
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (type === 'correct') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+      osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.35);
+    } else if (type === 'wrong') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, audioCtx.currentTime); // A3
+      osc.frequency.setValueAtTime(174.61, audioCtx.currentTime + 0.15); // F3
+      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.35);
+    } else if (type === 'win') {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.2, audioCtx.currentTime + idx * 0.12);
+        g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + idx * 0.12 + 0.3);
+        o.start(audioCtx.currentTime + idx * 0.12);
+        o.stop(audioCtx.currentTime + idx * 0.12 + 0.3);
+      });
+    }
+  }
+
+  // 語音發音 (Web Speech API)
+  function speak(text) {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.9;
+      window.speechSynthesis.speak(utterance);
+    }
+  }
+
+  // 題目資料庫 (根據課本圖片精確設計)
+  const questions = [
+    // --- 1. Rooms ---
+    {
+      category: "🏠 Rooms 房間",
+      catClass: "tag-rooms",
+      icon: "🛏️",
+      question: "Where are you, Mom?",
+      speakText: "Where are you, Mom? I'm in the bedroom.",
+      sentence: "I'm in the ______.",
+      options: ["bedroom", "bathroom", "kitchen", "dining room"],
+      answer: "bedroom"
+    },
+    {
+      category: "🏠 Rooms 房間",
+      catClass: "tag-rooms",
+      icon: "🍳",
+      question: "Where is Dad? (他在廚房)",
+      speakText: "He is in the kitchen.",
+      sentence: "He is in the ______.",
+      options: ["living room", "kitchen", "bedroom", "bathroom"],
+      answer: "kitchen"
+    },
+    {
+      category: "🏠 Rooms 房間",
+      catClass: "tag-rooms",
+      icon: "📺",
+      question: "Grandpa is watching TV. Where is he?",
+      speakText: "He's in the living room.",
+      sentence: "He's in the ______.",
+      options: ["bathroom", "dining room", "living room", "bedroom"],
+      answer: "living room"
+    },
+
+    // --- 2. Food (a/an/two vs some) ---
+    {
+      category: "🍔 Food 點餐與量詞",
+      catClass: "tag-food",
+      icon: "🌭",
+      question: "What do you want for lunch? (想要一根熱狗)",
+      speakText: "I want a hot dog.",
+      sentence: "I want ______ hot dog.",
+      options: ["a", "some", "two", "an"],
+      answer: "a"
+    },
+    {
+      category: "🍔 Food 點餐與量詞",
+      catClass: "tag-food",
+      icon: "🍔🍔",
+      question: "Look! There are ______ hamburgers.",
+      speakText: "There are two hamburgers.",
+      sentence: "Look! There are ______ hamburgers.",
+      options: ["a", "some", "two", "an"],
+      answer: "two"
+    },
+    {
+      category: "🍔 Food 點餐與量詞",
+      catClass: "tag-food",
+      icon: "🧃",
+      question: "I'm thirsty. I want ______ juice.",
+      speakText: "I want some juice.",
+      sentence: "I want ______ juice.",
+      options: ["a", "two", "some", "an"],
+      answer: "some"
+    },
+    {
+      category: "🍔 Food 點餐與量詞",
+      catClass: "tag-food",
+      icon: "🍨",
+      question: "It is hot today! I want ______ ice cream.",
+      speakText: "I want some ice cream.",
+      sentence: "I want ______ ice cream.",
+      options: ["some", "a", "two", "an"],
+      answer: "some"
+    },
+
+    // --- 3. Actions (Verb + ing) ---
+    {
+      category: "🏃 Actions 動作 ing",
+      catClass: "tag-actions",
+      icon: "📖",
+      question: "What are you doing? (正在看書)",
+      speakText: "What are you doing? I'm reading.",
+      sentence: "I'm ______.",
+      options: ["reading", "cooking", "sleeping", "eating"],
+      answer: "reading"
+    },
+    {
+      category: "🏃 Actions 動作 ing",
+      catClass: "tag-actions",
+      icon: "🏃‍♂️",
+      question: "動詞變身：run 加上 ing 的正確拼法是？",
+      speakText: "run changes to running.",
+      sentence: "He is ______ (run) in the park.",
+      options: ["running", "runing", "runed", "runnings"],
+      answer: "running"
+    },
+    {
+      category: "🏃 Actions 動作 ing",
+      catClass: "tag-actions",
+      icon: "✍️",
+      question: "動詞變身：write (去 e 加 ing) 的正確拼法是？",
+      speakText: "write changes to writing.",
+      sentence: "She is ______ (write) a letter.",
+      options: ["writing", "writeing", "writting", "writes"],
+      answer: "writing"
+    },
+
+    // --- 4. Animals ---
+    {
+      category: "🦁 Animals 動物複數",
+      catClass: "tag-animals",
+      icon: "🐻",
+      question: "Do you like bears? (請看肯定簡答)",
+      speakText: "Do you like bears? Yes, I do.",
+      sentence: "Do you like bears? — ______, I do.",
+      options: ["Yes", "No", "I am", "I do"],
+      answer: "Yes"
+    },
+    {
+      category: "🦁 Animals 動物複數",
+      catClass: "tag-animals",
+      icon: "🦓",
+      question: "Look at those animals with black and white stripes!",
+      speakText: "They are zebras.",
+      sentence: "They are ______.",
+      options: ["zebras", "monkeys", "lions", "tigers"],
+      answer: "zebras"
+    }
+  ];
+
+  let currentIdx = 0;
+  let score = 0;
+  let canAnswer = true;
+
+  function showScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+  }
+
+  function startGame() {
+    currentIdx = 0;
+    score = 0;
+    document.getElementById('score').innerText = score;
+    showScreen('quiz-screen');
+    loadQuestion();
+  }
+
+  function restartGame() {
+    showScreen('start-screen');
+  }
+
+  function loadQuestion() {
+    canAnswer = true;
+    const q = questions[currentIdx];
+    
+    // 更新進度與標籤
+    document.getElementById('level-indicator').innerText = `題目 ${currentIdx + 1} / ${questions.length}`;
+    document.getElementById('progress').style.width = `${((currentIdx) / questions.length) * 100}%`;
+    
+    const catTag = document.getElementById('question-category');
+    catTag.innerText = q.category;
+    catTag.className = `category-tag ${q.catClass}`;
+
+    document.getElementById('hint-icon').innerText = q.icon;
+    document.getElementById('question-text').innerText = `${q.question}\n👉 ${q.sentence}`;
+    document.getElementById('feedback').innerText = "";
+
+    // 渲染選項按鈕
+    const container = document.getElementById('options-container');
+    container.innerHTML = '';
+    
+    // 洗牌選項
+    const shuffledOpts = [...q.options].sort(() => Math.random() - 0.5);
+
+    shuffledOpts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.innerText = opt;
+      btn.onclick = () => selectOption(btn, opt, q);
+      container.appendChild(btn);
+    });
+
+    // 自動朗讀題意
+    speak(q.speakText.split('.')[0]);
+  }
+
+  function speakCurrentSentence() {
+    const q = questions[currentIdx];
+    speak(q.speakText);
+  }
+
+  function selectOption(btn, selected, q) {
+    if (!canAnswer) return;
+    canAnswer = false;
+
+    const feedback = document.getElementById('feedback');
+    const isCorrect = (selected === q.answer);
+
+    if (isCorrect) {
+      btn.classList.add('correct');
+      feedback.innerHTML = "<span style='color: #2e7d32;'>🎉 太棒了！答對了！</span>";
+      playSound('correct');
+      score += 10;
+      document.getElementById('score').innerText = score;
+      speak(q.speakText);
+    } else {
+      btn.classList.add('wrong');
+      feedback.innerHTML = `<span style='color: #c62828;'>💡 差一點點！正確答案是：<strong>${q.answer}</strong></span>`;
+      playSound('wrong');
+
+      // 標註正確答案
+      document.querySelectorAll('.opt-btn').forEach(b => {
+        if (b.innerText === q.answer) b.classList.add('correct');
+      });
+    }
+
+    setTimeout(() => {
+      currentIdx++;
+      if (currentIdx < questions.length) {
+        loadQuestion();
+      } else {
+        endGame();
+      }
+    }, 1800);
+  }
+
+  function endGame() {
+    document.getElementById('progress').style.width = '100%';
+    showScreen('result-screen');
+    playSound('win');
+    launchConfetti();
+
+    document.getElementById('final-score-text').innerText = `你的總得分是：${score} / ${questions.length * 10} 分`;
+
+    const comment = document.getElementById('result-comment');
+    const trophy = document.getElementById('result-trophy');
+    if (score === questions.length * 10) {
+      trophy.innerText = "🏆";
+      comment.innerText = "太神了！全部題目都答對，你是英語大師！🌟";
+    } else if (score >= 80) {
+      trophy.innerText = "🥇";
+      comment.innerText = "表現很出色！大部分單字句型都掌握得很好喔！";
+    } else {
+      trophy.innerText = "💪";
+      comment.innerText = "再接再厲！多複習幾次一定能拿滿分！";
+    }
+  }
+
+  // 彩帶特效
+  function launchConfetti() {
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+
+    const pieces = [];
+    const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#ffeb3b', '#ff9800', '#ff5722'];
+
+    for (let i = 0; i < 100; i++) {
+      pieces.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        size: Math.random() * 8 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speed: Math.random() * 4 + 2,
+        tilt: Math.random() * 10 - 5
+      });
+    }
+
+    let animationFrame;
+    function update() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.y += p.speed;
+        p.x += Math.sin(p.y / 20) * 2;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      });
+
+      if (pieces.some(p => p.y < canvas.height)) {
+        animationFrame = requestAnimationFrame(update);
+      }
+    }
+    update();
+  }
+</script>
+</body>
+</html>
